@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GREEN-API Interface</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 35px;
+            display: flex;
+            gap: 30px;
+        }
+
+        .left-panel {
+            flex: 0 0 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .right-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+            background: #fafafa;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        input[type="text"]::placeholder {
+            color: #aaa;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .response-label {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        textarea {
+            flex: 1;
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            resize: none;
+            background: #f8f9fa;
+            transition: all 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .divider {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #e0e0e0, transparent);
+            margin: 20px 0;
+        }
+
+        .error {
+            color: #d32f2f;
+            font-size: 13px;
+            margin-top: 10px;
+            padding: 12px;
+            background: #ffebee;
+            border-left: 4px solid #d32f2f;
+            border-radius: 6px;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        .error.active {
+            display: block;
+        }
+
+        .success {
+            color: #388e3c;
+            font-size: 13px;
+            margin-top: 10px;
+            padding: 12px;
+            background: #e8f5e9;
+            border-left: 4px solid #388e3c;
+            border-radius: 6px;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        .success.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .loader {
+            text-align: center;
+            padding: 10px;
+            display: none;
+        }
+
+        .loader.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .left-panel {
+            flex: 0 0 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background: linear-gradient(to bottom, #fafafa, white);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .left-panel {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="left-panel">
+            <h2 style="margin-bottom: 10px; color: #333; font-size: 20px; text-align: center;">🚀 GREEN-API</h2>
+            <input type="text" id="idInstance" placeholder="idInstance">
+            <input type="text" id="apiToken" placeholder="ApiTokenInstance">
+            
+            <button onclick="getSettings()">getSettings</button>
+            <button onclick="getStateInstance()">getStateInstance</button>
+            
+            <div class="divider"></div>
+            
+            <input type="text" id="phoneNumber" placeholder="77779345467">
+            <input type="text" id="messageText" placeholder="Hello World!">
+            <button onclick="sendMessage()">sendMessage</button>
+            
+            <div class="divider"></div>
+            
+            <input type="text" id="phoneNumber2" placeholder="77779345467">
+            <input type="text" id="fileUrl" placeholder="https://my-site.com/img/horse.png">
+            <button onclick="sendFileByUrl()">sendFileByUrl</button>
+            
+            <div class="loader" id="loader">
+                <div class="spinner"></div>
+            </div>
+            
+            <div class="error" id="error"></div>
+            <div class="success" id="success"></div>
+        </div>
+        
+        <div class="right-panel">
+            <div class="response-label">Ответ:</div>
+            <textarea id="response" readonly placeholder='{
+    "message": "getSettings/7269/8787878787"
+}'></textarea>
+        </div>
+    </div>
+
+    <script>
+        function getBaseUrl() {
+            const idInstance = document.getElementById('idInstance').value.trim();
+            const apiToken = document.getElementById('apiToken').value.trim();
+            
+            if (!idInstance || !apiToken) {
+                showError('Пожалуйста, заполните idInstance и ApiTokenInstance');
+                return null;
+            }
+            
+            return `https://api.green-api.com/waInstance${idInstance}`;
+        }
+
+        function showLoader() {
+            document.getElementById('loader').classList.add('active');
+            document.getElementById('error').classList.remove('active');
+            document.getElementById('success').classList.remove('active');
+        }
+
+        function hideLoader() {
+            document.getElementById('loader').classList.remove('active');
+        }
+
+        function showError(message) {
+            const errorEl = document.getElementById('error');
+            errorEl.textContent = message;
+            errorEl.classList.add('active');
+            hideLoader();
+        }
+
+        function showSuccess(message) {
+            const successEl = document.getElementById('success');
+            successEl.textContent = message;
+            successEl.classList.add('active');
+            hideLoader();
+        }
+
+        function displayResponse(data) {
+            const responseEl = document.getElementById('response');
+            responseEl.value = JSON.stringify(data, null, 2);
+            hideLoader();
+        }
+
+        async function makeRequest(endpoint, method = 'GET', body = null) {
+            const baseUrl = getBaseUrl();
+            if (!baseUrl) return;
+
+            const apiToken = document.getElementById('apiToken').value.trim();
+            const url = `${baseUrl}/${endpoint}/${apiToken}`;
+
+            showLoader();
+
+            try {
+                const options = {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                };
+
+                if (body) {
+                    options.body = JSON.stringify(body);
+                }
+
+                const response = await fetch(url, options);
+                
+                const text = await response.text();
+                
+                let data;
+                try {
+                    data = text ? JSON.parse(text) : { error: 'Пустой ответ от сервера' };
+                } catch (e) {
+                    data = { 
+                        error: 'Некорректный JSON ответ', 
+                        rawResponse: text,
+                        status: response.status,
+                        statusText: response.statusText
+                    };
+                }
+
+                displayResponse(data);
+
+                if (response.ok) {
+                    showSuccess('Запрос выполнен успешно!');
+                } else {
+                    showError(`Ошибка API (${response.status}): ${data.message || data.error || response.statusText}`);
+                }
+
+                return data;
+            } catch (error) {
+                showError('Ошибка: ' + error.message);
+                displayResponse({ 
+                    error: error.message,
+                    details: 'Проверьте правильность idInstance и ApiTokenInstance'
+                });
+            }
+        }
+
+        async function getSettings() {
+            await makeRequest('getSettings');
+        }
+
+        async function getStateInstance() {
+            await makeRequest('getStateInstance');
+        }
+
+        async function sendMessage() {
+            const phoneNumber = document.getElementById('phoneNumber').value.trim();
+            const messageText = document.getElementById('messageText').value.trim();
+
+            if (!phoneNumber) {
+                showError('Введите номер телефона');
+                return;
+            }
+
+            if (!messageText) {
+                showError('Введите текст сообщения');
+                return;
+            }
+
+            const body = {
+                chatId: phoneNumber + '@c.us',
+                message: messageText
+            };
+
+            await makeRequest('sendMessage', 'POST', body);
+        }
+
+        async function sendFileByUrl() {
+            const phoneNumber = document.getElementById('phoneNumber2').value.trim();
+            const fileUrl = document.getElementById('fileUrl').value.trim();
+
+            if (!phoneNumber) {
+                showError('Введите номер телефона');
+                return;
+            }
+
+            if (!fileUrl) {
+                showError('Введите URL файла');
+                return;
+            }
+
+            const body = {
+                chatId: phoneNumber + '@c.us',
+                urlFile: fileUrl,
+                fileName: fileUrl.split('/').pop()
+            };
+
+            await makeRequest('sendFileByUrl', 'POST', body);
+        }
+    </script>
+</body>
+</html>
